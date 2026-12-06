@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix the dates in your Instagram, Facebook & Google Photos Takeout download — free, in your browser</title>
+<meta name="description" content="Your Instagram or Facebook data download puts every photo on today's date. Drop the zip here: the real date, time and place go back into each photo and video.  Also fixes Google Photos Takeout exports. Nothing is uploaded.">
+<link rel="canonical" href="https://arvtekearn.github.io/photo-dates-back/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://arvtekearn.github.io/photo-dates-back/">
+<meta property="og:title" content="Photo dates, back: fix the dates in your Instagram, Facebook or Google Photos download">
+<meta property="og:description" content="Free, in your browser, nothing uploaded. Every photo and video gets its real date, time and place back.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%85%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Photo dates, back","url":"https://arvtekearn.github.io/photo-dates-back/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Fixes the dates of photos and videos in Instagram, Facebook, Messenger, Threads and Google Photos Takeout exports, in the browser."}</script>
+<style>
+  :root { --fg:#1b1f24; --mute:#5b6570; --line:#d9dee4; --acc:#1f6feb; --ok:#1a7f37; --warn:#9a6700; --bg:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --mute:#9aa6b2; --line:#30363d; --acc:#4c8dff; --ok:#3fb950; --warn:#d29922; --bg:#0d1117; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--fg); background:var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 18px 60px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  h1 { font-size: 1.6rem; line-height:1.25; margin: 18px 0 6px; }
+  h2 { font-size: 1.15rem; margin: 28px 0 8px; }
+  p.lead { color: var(--mute); margin-top: 0; }
+  select, button { font: inherit; }
+  #drop { border: 2px dashed var(--line); border-radius: 14px; padding: 28px 18px; text-align: center; margin: 18px 0; }
+  #drop.over { border-color: var(--acc); }
+  .btn { display:inline-block; background: var(--acc); color:#fff; border:0; border-radius: 10px; padding: 10px 16px; cursor:pointer; margin: 6px; }
+  .btn.alt { background: transparent; color: var(--acc); border: 1px solid var(--acc); }
+  .btn[disabled] { opacity:.5; cursor:default; }
+  .small { font-size: .9rem; color: var(--mute); }
+  #progress { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 10px 0; display:none; }
+  #bar { height: 100%; width: 0; background: var(--acc); transition: width .2s; }
+  #result { display:none; border:1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 16px 0; }
+  #result ul { margin: 6px 0; padding-left: 20px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); }
+  ol li { margin: 4px 0; }
+  details { border-top: 1px solid var(--line); padding: 10px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--mute); }
+  label.opt { display:block; margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <strong data-t="brand">Photo dates, back</strong>
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option>
+    </select>
+  </header>
+
+  <h1 data-t="h1">Your Instagram or Facebook download put every photo on today's date? Fix it here.</h1>
+  <p class="lead" data-t="lead">Drop the zip file(s) you got from Meta. Each photo and video gets back the date and time it was posted or taken, and the place when Meta kept it. It all runs in this browser tab: nothing is uploaded.</p>
+
+  <div id="drop">
+    <div data-t="dropHere">Drop the export zip(s) or the unzipped folder here</div>
+    <div>
+      <button class="btn" id="pickZip" data-t="pickZip">Choose zip files</button>
+      <button class="btn alt" id="pickDir" data-t="pickDir">Choose a folder</button>
+    </div>
+    <input type="file" id="zipInput" accept=".zip,application/zip" multiple hidden>
+    <input type="file" id="dirInput" webkitdirectory multiple hidden>
+    <div class="small" data-t="allParts">If Meta split your download into several parts, add them all at once.</div>
+    <label class="opt small"><span data-t="tz">Time zone for the dates:</span> <select id="tz"></select></label>
+    <label class="opt small"><input type="checkbox" id="captions" checked> <span data-t="captions">Copy the post caption into the photo's description</span></label>
+  </div>
+
+  <div id="status" class="small" aria-live="polite"></div>
+  <div id="progress"><div id="bar"></div></div>
+
+  <div id="result">
+    <div id="summary"></div>
+    <button class="btn" id="save" data-t="save">Download the fixed photos (.zip)</button>
+    <div class="small" data-t="next">Then unzip it and import the folder into Google Photos, Apple Photos or your computer: everything lands on its real date.</div>
+  </div>
+
+  <h2 data-t="howTitle">How to get your download from Meta (5 minutes, then a wait)</h2>
+  <ol>
+    <li data-t="how1">Open Accounts Center: Instagram or Facebook → Settings → Accounts Center → Your information and permissions → Download your information.</li>
+    <li data-t="how2">Choose "Download to device", pick the account, "All available information" (or only Posts, Stories, Reels, Messages), date range "All time".</li>
+    <li data-t="how3"><b>Format: JSON</b> (not HTML), media quality: High. Then "Create files".</li>
+    <li data-t="how4">Meta emails you when it is ready (minutes to a few days). Download every part, then drop them here.</li>
+  </ol>
+
+  <details>
+    <summary data-t="whyTitle">Why are the dates wrong?</summary>
+    <p data-t="why">Meta removes the date from the photo files and keeps it in separate JSON files. Phones and photo apps only look at the file, so everything shows the day you downloaded it. This page reads Meta's JSON and writes the date back into each file (EXIF for photos, the creation time for videos), with your time zone.</p>
+  </details>
+  <details>
+    <summary data-t="privTitle">Is it private?</summary>
+    <p data-t="priv">Yes. The page is plain HTML and JavaScript; your files are read by your own browser and never leave your device. No account, no upload, no tracking. You can disconnect from the internet after the page has loaded and it still works.</p>
+  </details>
+  <details>
+    <summary data-t="gTitle">Google Photos Takeout too</summary>
+    <p data-t="g">Google Takeout does the same: the dates sit in .json files next to each photo (IMG_1234.jpg.supplemental-metadata.json and its shortened forms). Drop all the Takeout zips or the Takeout folder here. The page matches each photo to its file, including numbered copies like IMG_1234(1).jpg, edited copies (-edited, -modifié, -bearbeitet…), names Google shortened, and Live Photo videos, then writes the date, the place and the description back the same way.</p>
+  </details>
+  <details>
+    <summary data-t="whatTitle">What gets fixed?</summary>
+    <p data-t="what">JPEG photos: capture date, time zone and GPS (when Meta kept it), caption as description. MP4/MOV videos: creation date. Other formats (WEBP, PNG, HEIC): the file date in the zip. Photos that already carry their own capture date are left untouched. Files with no date in Meta's JSON go in an "undated" folder. Works with Instagram, Facebook, Messenger and Threads downloads, and with Google Photos Takeout.</p>
+  </details>
+
+  <footer>
+    <span data-t="foot">Free and open source. Not affiliated with Meta, Instagram, Facebook or Google.</span>
+    <a href="https://github.com/ArvtekEarn/photo-dates-back" data-t="source">Source code</a>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
