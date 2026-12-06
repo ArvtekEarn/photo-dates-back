@@ -15,10 +15,12 @@ def serve(d):
     return s
 
 async def main():
-    srv = serve(str(ROOT / 'web')); url = f'http://127.0.0.1:{srv.server_port}/'
+    url = os.environ.get('E2E_URL')
+    if not url:
+        srv = serve(str(ROOT / 'web')); url = f'http://127.0.0.1:{srv.server_port}/'
     parts = sorted(str(p) for p in pathlib.Path(FX).glob('*.zip'))
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await getattr(p, os.environ.get('E2E_BROWSER', 'chromium')).launch()
         ctx = await b.new_context(accept_downloads=True, timezone_id='Europe/Brussels', locale='en-GB')
         pg = await ctx.new_page()
         errors = []
