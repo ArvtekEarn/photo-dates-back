@@ -26,6 +26,7 @@ async def main():
         errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         await pg.goto(url)
+        await pg.wait_for_function("document.querySelectorAll('#tz option').length > 0")  # module loaded (slower live)
         assert await pg.input_value('#tz') == 'Europe/Brussels'
         await pg.set_input_files('#zipInput', parts)
         await pg.wait_for_selector('#result', state='visible', timeout=20000)
@@ -68,6 +69,7 @@ async def main():
             z2.writestr(A + 'IMG_5.jpg.supplemental-metadata(1).json', sc('IMG_5.jpg', 1562321700))
         pg2 = await ctx.new_page(); pg2.on('pageerror', lambda e: errors.append(str(e)))
         await pg2.goto(url)
+        await pg2.wait_for_function("document.querySelectorAll('#tz option').length > 0")
         await pg2.select_option('#lang', 'en')
         assert 'Google Photos Takeout' in await pg2.inner_text('body')
         await pg2.set_input_files('#zipInput', [os.path.join(td, 'takeout-001.zip'), os.path.join(td, 'takeout-002.zip')])
@@ -81,6 +83,7 @@ async def main():
         # Snapchat My Data: two zip parts (JSON + one photo in part 1, overlay + the rest in part 2)
         pg3 = await ctx.new_page(); pg3.on('pageerror', lambda e: errors.append(str(e)))
         await pg3.goto(url)
+        await pg3.wait_for_function("document.querySelectorAll('#tz option').length > 0")
         await pg3.select_option('#lang', 'en')
         assert 'Snapchat Memories too' in await pg3.inner_text('body')
         snap = sorted(str(p) for p in pathlib.Path(FX, 'snap').glob('*.zip'))
