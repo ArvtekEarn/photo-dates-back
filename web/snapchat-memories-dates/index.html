@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snapchat Memories: keep the real dates before the 5 GB limit (January 2027)</title>
+<meta name="description" content="Snapchat archives Memories beyond 5 GB that are over a year old from January 2027. Download them now with My Data, then put the real date, time and place back into every snap, free and in your browser.">
+<link rel="canonical" href="https://arvtekearn.github.io/photo-dates-back/snapchat-memories-dates/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://arvtekearn.github.io/photo-dates-back/snapchat-memories-dates/">
+<meta property="og:title" content="Snapchat Memories: keep the real dates before the 5 GB limit">
+<meta property="og:description" content="Download your Memories with My Data, then fix the dates and places in your browser. Nothing is uploaded.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%85%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Will Snapchat delete my Memories in January 2027?", "acceptedAnswer": {"@type": "Answer", "text": "No. Snapchat says it will not delete Memories because you do not upgrade. From January 2027, Memories older than one year that fall outside your oldest 5 GB are archived: you still see thumbnails, but you need a paid storage plan to open, edit or share them."}}, {"@type": "Question", "name": "Why do my downloaded Snapchat Memories all show today's date?", "acceptedAnswer": {"@type": "Answer", "text": "The photo and video files in Snapchat's download have no capture date and no location inside them. The date and place are kept in a separate file, json/memories_history.json. Photo apps only read the file itself, so they put everything on the day you unzipped it."}}, {"@type": "Question", "name": "Is my export uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Photo dates, back is a static page; your browser reads the zips on your own device. Nothing is sent, there is no account and no tracking."}}, {"@type": "Question", "name": "Are captions and stickers kept?", "acceptedAnswer": {"@type": "Answer", "text": "They are kept, but not burned in. Snapchat stores them as a separate -overlay.png next to each photo or video. The page dates that file the same as its photo and keeps it beside it; it does not merge the two."}}, {"@type": "Question", "name": "My export only has links, no photos. What now?", "acceptedAnswer": {"@type": "Answer", "text": "You requested My Data without exporting your Memories. Request it again with the Memories export option ticked. The page never downloads anything from Snapchat's links: those need your Snapchat login."}}]}</script>
+<style>
+  :root { --fg:#1b1f24; --mute:#5b6570; --line:#d9dee4; --acc:#1f6feb; --ok:#1a7f37; --warn:#9a6700; --bg:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --mute:#9aa6b2; --line:#30363d; --acc:#4c8dff; --ok:#3fb950; --warn:#d29922; --bg:#0d1117; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--fg); background:var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 18px 60px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  h1 { font-size: 1.6rem; line-height:1.25; margin: 18px 0 6px; }
+  h2 { font-size: 1.15rem; margin: 28px 0 8px; }
+  p.lead { color: var(--mute); margin-top: 0; }
+  select, button { font: inherit; }
+  #drop { border: 2px dashed var(--line); border-radius: 14px; padding: 28px 18px; text-align: center; margin: 18px 0; }
+  #drop.over { border-color: var(--acc); }
+  .btn { display:inline-block; background: var(--acc); color:#fff; border:0; border-radius: 10px; padding: 10px 16px; cursor:pointer; margin: 6px; }
+  .btn.alt { background: transparent; color: var(--acc); border: 1px solid var(--acc); }
+  .btn[disabled] { opacity:.5; cursor:default; }
+  .small { font-size: .9rem; color: var(--mute); }
+  #progress { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 10px 0; display:none; }
+  #bar { height: 100%; width: 0; background: var(--acc); transition: width .2s; }
+  #result { display:none; border:1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 16px 0; }
+  #result ul { margin: 6px 0; padding-left: 20px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); }
+  ol li { margin: 4px 0; }
+  details { border-top: 1px solid var(--line); padding: 10px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--mute); }
+  label.opt { display:block; margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header><a href="../"><strong>Photo dates, back</strong></a></header>
+
+  <h1>Snapchat Memories: keep the real dates before the 5 GB limit</h1>
+  <p class="lead">From January 2027 Snapchat archives older Memories past the free 5 GB. If you download them to keep them, the files come without their dates. Here is how to download them and get every snap back on the right day, with its place, in about ten minutes of your time.</p>
+
+  <h2>What changes in January 2027</h2>
+  <ul>
+    <li>Snapchat gives up to <b>5 GB</b> of Memories storage for free.</li>
+    <li>Starting <b>January 2027</b>, Memories that are <b>more than one year old</b> and fall outside your oldest 5 GB are <b>archived</b>: you see thumbnails, but opening, editing or sharing them needs a storage plan (100 GB for $1.99/month in the US at the time of writing; Snapchat+ includes more).</li>
+    <li>Nothing is deleted because you do not upgrade, and Memories from the last year stay available.</li>
+  </ul>
+  <p class="small">Source: Snapchat Support, <a href="https://help.snapchat.com/hc/en-us/articles/41291271694228">Memories storage</a> (read 13 Dec 2026). Prices vary by country; check the app.</p>
+  <p>Paying is one choice. The other is to download your Memories and keep them in your own photo library: free, but the download needs one fix.</p>
+
+  <h2>The catch: downloaded Memories have no date</h2>
+  <p>Snapchat's download puts your photos and videos in a <code>memories</code> folder, named like <code>2023-05-20_3eba…-main.jpg</code>. The files have <b>no capture date and no GPS inside</b>. The time and place of each memory are in a separate file, <code>json/memories_history.json</code>. Import the folder into Google Photos, Apple Photos or your computer and everything lands on the day you unzipped it.</p>
+
+  <h2>Step 1: request your Memories from Snapchat</h2>
+  <ol>
+    <li>Go to <b>accounts.snapchat.com</b>, sign in, open <b>My Data</b>.</li>
+    <li>Select <b>Memories</b> and tick the option to <b>export your Memories</b> (the photos and videos themselves, not only the list). Pick the whole date range.</li>
+    <li>Submit. Snapchat emails you when the files are ready; large accounts are split into several zips (<code>mydata~….zip</code>).</li>
+    <li>Download <b>every</b> part. The files stay available for a limited time only, so do it soon after the email.</li>
+  </ol>
+  <p class="small">If your zip has <code>memories_history.json</code> but no <code>memories</code> folder, the export only lists links: request it again with the Memories export ticked.</p>
+
+  <h2>Step 2: put the dates back (free, in your browser)</h2>
+  <ol>
+    <li>Open <a href="../">Photo dates, back</a> on a computer.</li>
+    <li>Pick your time zone, then drop all the Snapchat zips at once (or the unzipped folder).</li>
+    <li>Download the result: one zip, sorted in <code>YEAR/</code> folders, each file named with its real date and time.</li>
+    <li>Unzip it and import into your photo library. Every snap is back on its real day, on the map when Snapchat kept the place.</li>
+  </ol>
+  <p><a class="btn" href="../">Open Photo dates, back</a></p>
+
+  <h2>What gets fixed, and what does not</h2>
+  <ul>
+    <li><b>JPEG photos:</b> capture date and time with the time-zone offset, GPS position when Snapchat kept one (a 0.0, 0.0 location is treated as none).</li>
+    <li><b>MP4 videos:</b> creation time in the video header; nothing is re-encoded.</li>
+    <li><b>Matching:</b> each file is linked to its row in <code>memories_history.json</code> by its media id, else by the exact time stored in Snapchat's zip, else by the date in its name. When two snaps of the same day cannot be told apart, they get that day at 12:00 and the summary says how many.</li>
+    <li><b>Chat media</b> (<code>chat_media</code>): dated to the day in the file name.</li>
+    <li><b>Not done:</b> captions, stickers and drawings are not burned in. Snapchat ships them as a separate <code>-overlay.png</code>; it keeps the same date and stays next to its photo.</li>
+    <li><b>Not done:</b> nothing is downloaded from Snapchat's links, and times are shown in the zone you pick, not the zone where each snap was taken.</li>
+  </ul>
+
+  <h2>Questions</h2>
+  <details>
+    <summary>Will Snapchat delete my Memories in January 2027?</summary>
+    <p>No. Snapchat says it will not delete Memories because you do not upgrade. From January 2027, Memories older than one year that fall outside your oldest 5 GB are archived: you still see thumbnails, but you need a paid storage plan to open, edit or share them.</p>
+  </details>
+  <details>
+    <summary>Why do my downloaded Snapchat Memories all show today&#x27;s date?</summary>
+    <p>The photo and video files in Snapchat&#x27;s download have no capture date and no location inside them. The date and place are kept in a separate file, json/memories_history.json. Photo apps only read the file itself, so they put everything on the day you unzipped it.</p>
+  </details>
+  <details>
+    <summary>Is my export uploaded anywhere?</summary>
+    <p>No. Photo dates, back is a static page; your browser reads the zips on your own device. Nothing is sent, there is no account and no tracking.</p>
+  </details>
+  <details>
+    <summary>Are captions and stickers kept?</summary>
+    <p>They are kept, but not burned in. Snapchat stores them as a separate -overlay.png next to each photo or video. The page dates that file the same as its photo and keeps it beside it; it does not merge the two.</p>
+  </details>
+  <details>
+    <summary>My export only has links, no photos. What now?</summary>
+    <p>You requested My Data without exporting your Memories. Request it again with the Memories export option ticked. The page never downloads anything from Snapchat&#x27;s links: those need your Snapchat login.</p>
+  </details>
+
+  <footer>
+    <span>Free and open source. Not affiliated with Snap Inc., Meta or Google.</span>
+    <a href="https://github.com/ArvtekEarn/photo-dates-back">Source code</a> · <a href="../">Photo dates, back</a>
+  </footer>
+</main>
+</body>
+</html>

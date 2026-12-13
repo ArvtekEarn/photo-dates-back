@@ -78,6 +78,41 @@ async def main():
         z = zipfile.ZipFile(await (await dl.value).path()); names = z.namelist()
         assert sorted(names) == ['2019/2019-07-04_12-15-00_IMG_5-modifié.jpg', '2019/2019-07-04_12-15-00_IMG_5.jpg', '2019/2019-07-05_12-15-00_IMG_5(1).jpg'], names
         assert b'2019:07:04 12:15:00' in z.read('2019/2019-07-04_12-15-00_IMG_5.jpg')
+        # Snapchat My Data: two zip parts (JSON + one photo in part 1, overlay + the rest in part 2)
+        pg3 = await ctx.new_page(); pg3.on('pageerror', lambda e: errors.append(str(e)))
+        await pg3.goto(url)
+        await pg3.select_option('#lang', 'en')
+        assert 'Snapchat Memories too' in await pg3.inner_text('body')
+        snap = sorted(str(p) for p in pathlib.Path(FX, 'snap').glob('*.zip'))
+        await pg3.set_input_files('#zipInput', snap)
+        await pg3.wait_for_selector('#result', state='visible', timeout=20000)
+        sm = await pg3.inner_text('#summary')
+        for s_ in ('7 of 7 files dated', 'Snapchat: 3 memories at their exact time', '3 Snapchat files dated to the day only',
+                   '1 caption/sticker overlays kept apart', '1 memories listed by Snapchat are not in the files'):
+            assert s_ in sm, sm
+        async with pg3.expect_download() as dl:
+            await pg3.click('#save')
+        z = zipfile.ZipFile(await (await dl.value).path()); names = z.namelist()
+        A = '3eba0000-d5c0-43b1-8cf6-146173b5b5f6'
+        main = f'2025/2025-07-11_21-23-03_2025-07-11_{A}-main.jpg'
+        assert main in names and f'2025/2025-07-11_21-23-03_2025-07-11_{A}-overlay.png' in names, names
+        assert '2025/2025-01-01_00-30-00_2024-12-31_3eba0002-d5c0-43b1-8cf6-146173b5b5f6-main.mp4' in names, names
+        assert b'2025:07:11 21:23:03' in z.read(main) and b'+02:00' in z.read(main)
+        await pg3.select_option('#lang', 'de')
+        assert 'Erinnerungen mit genauer Uhrzeit' in await pg3.inner_text('#summary')
+        await pg3.select_option('#lang', 'fr')
+        assert 'souvenirs à leur heure exacte' in await pg3.inner_text('#summary')
+        # links-only download -> says to request the Memories export
+        await pg3.set_input_files('#zipInput', [str(pathlib.Path(FX, 'snap-links', 'mydata~1700000000000.zip'))])
+        await pg3.wait_for_function("document.getElementById('status').textContent.includes('Souvenirs')", timeout=10000)
+        await pg3.select_option('#lang', 'en')
+        # guide page: reachable from the page, canonical, FAQ data
+        await pg3.goto(url.rstrip('/') + '/snapchat-memories-dates/')
+        assert 'keep the real dates before the 5 GB limit' in await pg3.inner_text('h1')
+        assert await pg3.get_attribute('link[rel=canonical]', 'href') == 'https://arvtekearn.github.io/photo-dates-back/snapchat-memories-dates/'
+        assert 'FAQPage' in await pg3.inner_html('head')
+        await pg3.click('a.btn')
+        await pg3.wait_for_selector('#drop', timeout=10000)
         assert not errors, errors
         await b.close()
     print('e2e ok')

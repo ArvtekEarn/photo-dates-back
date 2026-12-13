@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fix the dates in your Instagram, Facebook & Google Photos Takeout download — free, in your browser</title>
-<meta name="description" content="Your Instagram or Facebook data download puts every photo on today's date. Drop the zip here: the real date, time and place go back into each photo and video.  Also fixes Google Photos Takeout exports. Nothing is uploaded.">
+<title>Fix the dates in your Instagram, Facebook, Snapchat Memories & Google Photos Takeout download — free, in your browser</title>
+<meta name="description" content="Your Instagram or Facebook data download puts every photo on today's date. Drop the zip here: the real date, time and place go back into each photo and video.  Also fixes Snapchat Memories (My Data) and Google Photos Takeout exports. Nothing is uploaded.">
 <link rel="canonical" href="https://arvtekearn.github.io/photo-dates-back/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://arvtekearn.github.io/photo-dates-back/">
-<meta property="og:title" content="Photo dates, back: fix the dates in your Instagram, Facebook or Google Photos download">
+<meta property="og:title" content="Photo dates, back: fix the dates in your Instagram, Facebook, Snapchat or Google Photos download">
 <meta property="og:description" content="Free, in your browser, nothing uploaded. Every photo and video gets its real date, time and place back.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%85%3C/text%3E%3C/svg%3E">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Photo dates, back","url":"https://arvtekearn.github.io/photo-dates-back/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Fixes the dates of photos and videos in Instagram, Facebook, Messenger, Threads and Google Photos Takeout exports, in the browser."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Photo dates, back","url":"https://arvtekearn.github.io/photo-dates-back/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Fixes the dates of photos and videos in Instagram, Facebook, Messenger, Threads, Snapchat Memories and Google Photos Takeout exports, in the browser."}</script>
 <style>
   :root { --fg:#1b1f24; --mute:#5b6570; --line:#d9dee4; --acc:#1f6feb; --ok:#1a7f37; --warn:#9a6700; --bg:#fff; }
   @media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --mute:#9aa6b2; --line:#30363d; --acc:#4c8dff; --ok:#3fb950; --warn:#d29922; --bg:#0d1117; } }
@@ -96,13 +96,17 @@
     <summary data-t="gTitle">Google Photos Takeout too</summary>
     <p data-t="g">Google Takeout does the same: the dates sit in .json files next to each photo (IMG_1234.jpg.supplemental-metadata.json and its shortened forms). Drop all the Takeout zips or the Takeout folder here. The page matches each photo to its file, including numbered copies like IMG_1234(1).jpg, edited copies (-edited, -modifié, -bearbeitet…), names Google shortened, and Live Photo videos, then writes the date, the place and the description back the same way.</p>
   </details>
+  <details id="snapchat">
+    <summary data-t="sTitle">Snapchat Memories too</summary>
+    <p data-t="s">Snapchat's "My Data" download gives you photos and videos with no date and no place in them; both sit in json/memories_history.json. Request it at accounts.snapchat.com → My Data with <b>"Export your Memories"</b> ticked, then drop all the zips (mydata~….zip) here. Each memory gets its date, time and place back (JPEG photos: EXIF and GPS; videos: creation time). Media from chats (chat_media) get their day. <b>What this page does not do:</b> it does not burn in captions, stickers and drawings (the -overlay.png stays next to its photo, with the same date); it does not download anything from Snapchat: if your export only has links, request it again with the Memories. Times are given in the zone you pick above, not necessarily the zone where the snap was taken. <a href="snapchat-memories-dates/">Guide: keep the real dates before the 5 GB limit</a></p>
+  </details>
   <details>
     <summary data-t="whatTitle">What gets fixed?</summary>
     <p data-t="what">JPEG photos: capture date, time zone and GPS (when Meta kept it), caption as description. MP4/MOV videos: creation date. Other formats (WEBP, PNG, HEIC): the file date in the zip. Photos that already carry their own capture date are left untouched. Files with no date in Meta's JSON go in an "undated" folder. Works with Instagram, Facebook, Messenger and Threads downloads, and with Google Photos Takeout.</p>
   </details>
 
   <footer>
-    <span data-t="foot">Free and open source. Not affiliated with Meta, Instagram, Facebook or Google.</span>
+    <span data-t="foot">Free and open source. Not affiliated with Meta, Instagram, Facebook, Google or Snap.</span>
     <a href="https://github.com/ArvtekEarn/photo-dates-back" data-t="source">Source code</a>
   </footer>
 </main>

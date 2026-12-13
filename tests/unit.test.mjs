@@ -12,7 +12,7 @@ import { jpegWithExif, readExif, exifDate } from '../lib/exif.js';
 import { mp4CreationTime } from '../lib/mp4.js';
 
 const FX = process.env.FX || '/tmp/edf-fx';
-if (!existsSync(FX)) execFileSync('python3', [new URL('./make_fixtures.py', import.meta.url).pathname, FX]);
+if (!existsSync(join(FX, 'snap-links'))) execFileSync('python3', [new URL('./make_fixtures.py', import.meta.url).pathname, FX]);
 
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const asInputs = (paths, root) => paths.map((p) => ({ path: relative(root, p), blob: new Blob([readFileSync(p)]) }));
@@ -229,4 +229,103 @@ test('Takeout export in two zip parts: JPEG dated + GPS, video dated, sidecar in
     assert.deepEqual([r.DateTimeOriginal, r.OffsetTimeOriginal, r.ImageDescription], ['2019:07:04 12:15:00', '+02:00', 'Lac']);
     assert.ok(Math.abs(r.GPSLatitude - 45.77) < 1e-4);
   }
+});
+
+// ---- Snapchat My Data (memories) ----
+import { readMemoriesJson, readMemoriesHtml, snapFile, snapTime, matchSnap } from '../lib/snapchat.js';
+import { zoneOffset } from '../lib/exif.js';
+const SNAP = join(FX, 'snap');
+const A = '3eba0000-d5c0-43b1-8cf6-146173b5b5f6';
+const snapParts = () => readdirSync(SNAP).sort().map((n) => ({ path: n, blob: new Blob([readFileSync(join(SNAP, n))]) }));
+
+test('Snapchat rows: JSON and HTML give the same dates, places, media ids', () => {
+  const zipJson = execFileSync('python3', ['-I', '-c', `import zipfile,sys
+z=zipfile.ZipFile(sys.argv[1]); sys.stdout.write(z.read('mydata~1764751197640/json/memories_history.json').decode()+'\\x00'+z.read('mydata~1764751197640/html/memories_history.html').decode())`,
+  join(SNAP, 'mydata~1764751197640.zip')]).toString().split('\0');
+  const j = readMemoriesJson(JSON.parse(zipJson[0]));
+  const h = readMemoriesHtml(zipJson[1]);
+  assert.equal(j.length, 6);
+  assert.deepEqual(h, j);
+  assert.deepEqual([j[0].unix, j[0].type, j[0].lat, j[0].lon, j[0].ids, j[0].link], [snapTime('2025-07-11 19:23:03 UTC'), 'image', 50.8466, 4.3528, [A], true]);
+  assert.equal(j[1].lat, undefined); // "0.0, 0.0" is no place
+  assert.equal(j[3].lat, undefined); // empty location
+  assert.equal(readMemoriesJson({ photos: [] }), null);
+  assert.equal(readMemoriesJson({ 'Saved Media': [] }).length, 0);
+  assert.equal(readMemoriesHtml('<table><tr><td>hello</td></tr></table>').length, 0);
+});
+
+test('Snapchat file names: memories main/overlay, chat media, nothing else', () => {
+  assert.deepEqual(snapFile(`memories/2025-07-11_${A}-main.jpg`), { day: '2025-07-11', id: A, part: 'main', chat: false, key: `2025-07-11_${A}` });
+  assert.equal(snapFile(`x/memories/2019-06-01_${A}.jpg`).part, '');
+  assert.equal(snapFile(`Downloads/2025-07-11_${A.toUpperCase()}-overlay.png`).part, 'overlay');
+  assert.equal(snapFile('chat_media/2025-10-04_b~EiAS.mp4').chat, true);
+  assert.equal(snapFile('2023/2023-01-01_13-10-00_17890001.jpg'), null); // our own output names are not re-read as Snapchat
+  assert.equal(snapFile('photos/2023-01-01_holiday.jpg'), null);
+});
+
+test('Snapchat matching: id first, then exact time, then a lone file on its day, else the day only', () => {
+  const r = (d, type, id) => ({ unix: snapTime(d), type, ids: id ? [id] : [], link: true });
+  const rows = [r('2025-07-11 19:23:03', 'image', 'aaa'), r('2024-12-31 23:30:00', 'video', 'bbb'), r('2023-05-20 08:00:00', 'image'),
+    r('2022-08-01 15:00:00', 'image'), r('2022-08-01 10:00:00', 'image'), r('2022-08-01 11:00:00', 'video')];
+  const { map, stats } = matchSnap(rows, [
+    { path: 'memories/2025-07-11_aaa-main.jpg' }, { path: 'memories/2025-07-11_aaa-overlay.png' },
+    { path: 'memories/2024-12-31_ccc-main.mp4', mtime: snapTime('2024-12-31 23:30:01') },
+    { path: 'memories/2023-05-20_ddd-main.jpg', mtime: 1765620000 }, // unzip time: no match, falls to the day
+    { path: 'memories/2022-08-01_eee-main.jpg' }, { path: 'memories/2022-08-01_fff-main.jpg' },
+  ]);
+  const at = (p) => map.get(p) && [map.get(p).unix, map.get(p).source];
+  assert.deepEqual(at('memories/2025-07-11_aaa-main.jpg'), [rows[0].unix, 'snap-id']);
+  assert.deepEqual(at('memories/2025-07-11_aaa-overlay.png'), [rows[0].unix, 'snap-id']);
+  assert.deepEqual(at('memories/2024-12-31_ccc-main.mp4'), [rows[1].unix, 'snap-time']);
+  assert.deepEqual(at('memories/2023-05-20_ddd-main.jpg'), [rows[2].unix, 'snap-day-row']);
+  assert.equal(map.get('memories/2022-08-01_eee-main.jpg').local, '2022:08:01 12:00:00');
+  assert.deepEqual(stats, { id: 1, time: 1, day: 1, dayOnly: 2, overlays: 1, missing: 1 }); // the video row of 1 Aug has no file
+});
+
+test('Snapchat download in two zip parts: real dates, GPS, overlay kept beside its photo, chat media by day', async () => {
+  const { zip, report, files } = await fixExport(snapParts(), { offsetFor: (u) => zoneOffset('Europe/Brussels', u) });
+  assert.equal(report.snap, 6);
+  assert.equal(report.media, 7);
+  assert.deepEqual(report.snapStats, { id: 1, time: 1, day: 1, dayOnly: 3, overlays: 1, missing: 1 });
+  assert.equal(report.undated, 0);
+  assert.equal(report.exif, 4);
+  assert.equal(report.gps, 2);
+  assert.equal(report.video, 2);
+  assert.equal(report.fileDateOnly, 1); // the overlay PNG
+  assert.equal(report.snapLinksOnly, false);
+  const main = `2025/2025-07-11_21-23-03_2025-07-11_${A}-main.jpg`;
+  for (const f of [main, `2025/2025-07-11_21-23-03_2025-07-11_${A}-overlay.png`,
+    '2025/2025-01-01_00-30-00_2024-12-31_3eba0002-d5c0-43b1-8cf6-146173b5b5f6-main.mp4', // UTC 31 Dec 23:30 is New Year in Brussels
+    '2023/2023-05-20_10-00-00_2023-05-20_3eba0003-d5c0-43b1-8cf6-146173b5b5f6-main.jpg',
+    '2022/2022-08-01_12-00-00_2022-08-01_3eba0004-d5c0-43b1-8cf6-146173b5b5f6-main.jpg',
+    '2025/2025-10-04_12-00-00_2025-10-04_b~EiASFXhqdEdsZ3FQWUE2NVVPRWJLY1ozRTIBW0gCUARgAQ.mp4']) assert.ok(files.includes(f), f + '\n' + files.join('\n'));
+  const { m } = await unzip(zip);
+  assert.equal(await mp4CreationTime(new Blob([m.get('2025/2025-01-01_00-30-00_2024-12-31_3eba0002-d5c0-43b1-8cf6-146173b5b5f6-main.mp4')])), snapTime('2024-12-31 23:30:00'));
+  const jpg = Buffer.from(m.get(main));
+  assert.ok(jpg.includes('2025:07:11 21:23:03') && jpg.includes('+02:00'));
+  const dayOnly = Buffer.from(m.get('2022/2022-08-01_12-00-00_2022-08-01_3eba0004-d5c0-43b1-8cf6-146173b5b5f6-main.jpg'));
+  assert.ok(dayOnly.includes('2022:08:01 12:00:00') && !dayOnly.includes('+02:00')); // day only: no zone claimed
+  if (process.env.EXIFTOOL) {
+    const p = '/tmp/edf-snap.jpg'; writeFileSync(p, m.get(main));
+    const r = JSON.parse(execFileSync(process.env.EXIFTOOL, ['-j', '-n', '-DateTimeOriginal', '-OffsetTimeOriginal', '-GPSLatitude', '-GPSLongitude', '-Warning', p]).toString())[0];
+    assert.deepEqual([r.DateTimeOriginal, r.OffsetTimeOriginal, r.Warning], ['2025:07:11 21:23:03', '+02:00', undefined]);
+    assert.ok(Math.abs(r.GPSLatitude - 50.8466) < 1e-4 && Math.abs(r.GPSLongitude - 4.3528) < 1e-4);
+  }
+});
+
+test('Snapchat: HTML-only download matches the same way; links-only download is flagged', async () => {
+  const parts = snapParts();
+  const dir = await readZipDirectory(parts[1].blob); // mydata~….zip (sorted after the -2 part)
+  const noJson = await writeZip(await Promise.all(dir.filter((e) => !e.name.endsWith('.json'))
+    .map(async (e) => ({ name: e.name, blob: await entryBlob(parts[1].blob, e) }))));
+  const { report } = await fixExport([parts[0], { path: 'html.zip', blob: noJson }], { offsetFor: () => 60 });
+  assert.equal(report.snap, 6);
+  assert.equal(report.json, 0);
+  assert.equal(report.snapStats.id, 1);
+  assert.equal(report.snapStats.day, 1);
+  const L = join(FX, 'snap-links', 'mydata~1700000000000.zip');
+  const r2 = (await fixExport([{ path: 'mydata.zip', blob: new Blob([readFileSync(L)]) }], { offsetFor: () => 60 })).report;
+  assert.equal(r2.snapLinksOnly, true);
+  assert.equal(r2.media, 1); // the chat video, by day
+  assert.equal(r2.snapStats.dayOnly, 1);
 });

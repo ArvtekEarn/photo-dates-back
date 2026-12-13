@@ -1,6 +1,6 @@
 # Photo dates, back
 
-Fix the dates in an Instagram / Facebook / Messenger / Threads data download, or a Google Photos Takeout, in the browser.
+Fix the dates in an Instagram / Facebook / Messenger / Threads data download, a Snapchat Memories download, or a Google Photos Takeout, in the browser.
 Nothing is uploaded.
 
 Meta's "Download your information" export strips the capture date from photos and videos and keeps it in JSON files,
@@ -20,6 +20,16 @@ copies (`IMG_1234(1).jpg` ↔ `IMG_1234.jpg.supplemental-metadata(1).json` / `IM
 (`-edited`, `-modifié`, `-bearbeitet`…), names Google shortened, Live Photo / Motion Photo videos, and sidecars that
 landed in another zip part. `geoData` 0/0 is treated as no place.
 
+**Snapchat Memories** (accounts.snapchat.com → My Data, with "Export your Memories" ticked): the files in `memories/`
+(`2023-05-20_<uuid>-main.jpg|mp4`) carry no date and no GPS; `json/memories_history.json` (or `html/memories_history.html`)
+has one row per memory: `Date` (UTC), `Media Type`, `Location`, download links. Each file is linked to its row by the
+media id (`mid`/`sid` in the link), else by the zip entry's extended timestamp (or the unzipped file's modified time),
+else by the date in its name (a lone file and a lone row of that type on that day). What is left gets the day at 12:00
+and is counted as "day only"; `chat_media/` files too. JPEG gets EXIF date + offset + GPS (`0.0, 0.0` = no place), MP4
+the creation time. **Not done:** captions/stickers (`-overlay.png`) are not burned in: the overlay keeps its photo's date
+and name; download links are never fetched; times are in the zone you pick, not the snap's own zone. A download made
+without the Memories (links only) is detected and the page says to request it again.
+
 Get the Meta export in **JSON** format (Accounts Center → Your information and permissions → Download your information).
 
 ## Develop
@@ -27,4 +37,4 @@ Get the Meta export in **JSON** format (Accounts Center → Your information and
 - `node --test tests/` (Node ≥ 20; fixtures built by `tests/make_fixtures.py`, needs Pillow). Set `EXIFTOOL=/path/to/exiftool` to check the output with ExifTool too.
 - `python3 tests/e2e.py` runs the page in headless Chromium (Playwright).
 
-MIT licence. Not affiliated with Meta, Instagram, Facebook or Google.
+MIT licence. Not affiliated with Meta, Instagram, Facebook, Google or Snap.

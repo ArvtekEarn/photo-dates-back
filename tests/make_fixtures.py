@@ -92,4 +92,54 @@ for name, plist in (('part1', part1), ('part2', part2)):
     with zipfile.ZipFile(os.path.join(out, f'instagram-someone-2026-12-06-{name}.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
         for p in plist:
             z.writestr(p.split('/', 1)[1], files[p])
-print('ok', len(files))
+
+# --- Snapchat "My Data" with "Export your Memories" (layout of 2024-2026 downloads; uuids and links made up)
+from datetime import datetime, timezone
+def utc(s): return int(datetime.strptime(s, '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc).timestamp())
+A, B, C, D, E, F, G = ('3eba%04d-d5c0-43b1-8cf6-146173b5b5f6' % i for i in range(7))
+def link(mid): return f'https://us-east1-aws.api.snapchat.com/dmd/mm?uid=0e50fc29-c0b9-4650-a6ab-000000000000&sid={mid.upper()}&mid={mid.upper()}&ts=1764751202162&sig=00ff'
+rows = [  # newest first, like Snapchat
+    ('2025-07-11 19:23:03', 'Image', '50.8466, 4.3528', A),      # file named with the same uuid -> id match, has overlay
+    ('2024-12-31 23:30:00', 'Video', '0.0, 0.0', B),             # file has another uuid; zip timestamp = Date -> time match
+    ('2023-05-20 08:00:00', 'Image', '48.8584, 2.2945', G),      # another uuid, no timestamp, alone on its day -> day match
+    ('2022-08-01 15:00:00', 'Image', '', None),                  # two images that day, no way to tell -> day only
+    ('2022-08-01 10:00:00', 'Image', '', None),
+    ('2021-01-01 12:00:00', 'Video', '1.0, 2.0', F),             # no file in the download
+]
+saved = []
+for d, t, loc, mid in rows:
+    e = {"Date": d + " UTC", "Media Type": t, "Location": ("Latitude, Longitude: " + loc) if loc else ""}
+    e["Download Link"] = link(mid or '00000000-0000-0000-0000-00000000000%d' % len(saved))
+    e["Media Download Url"] = e["Download Link"].replace('/mm?', '/mm2?')
+    saved.append(e)
+snap = {}
+R = 'mydata~1764751197640/'
+snap[R + 'json/memories_history.json'] = (json.dumps({"Saved Media": saved}), None)
+html_rows = ''.join(f'<tr><td>{e["Date"]}</td><td>{e["Media Type"]}</td><td>{e["Location"]}</td><td><span class="require-js-enabled">'
+                    f'<a href="#" onclick="downloadMemories(\'{e["Download Link"]}\', this, true); return false;">Download</a></span></td></tr>' for e in saved)
+snap[R + 'html/memories_history.html'] = ('<html><body><table><tbody><tr><th><b>Date</b></th><th><b>Media Type</b></th><th><b>Location</b></th><th></th></tr>'
+                                          + html_rows + '</tbody></table></body></html>', None)
+snap[R + 'json/account.json'] = (json.dumps({"Basic Information": {"Username": "someone"}}), None)
+png = io.BytesIO(); Image.new('RGBA', (64, 48), (255, 255, 255, 0)).save(png, 'PNG')
+snap['memories/2025-07-11_%s-main.jpg' % A] = (jpeg('red'), None)
+snap['memories/2025-07-11_%s-overlay.png' % A] = (png.getvalue(), None)
+snap['memories/2024-12-31_%s-main.mp4' % C] = (mp4(0), utc('2024-12-31 23:30:00'))
+snap['memories/2023-05-20_%s-main.jpg' % D] = (jpeg('green'), None)
+snap['memories/2022-08-01_%s-main.jpg' % E] = (jpeg('blue'), None)
+snap['memories/2022-08-01_%s-main.jpg' % B.replace('3eba', '4eba')] = (jpeg('white'), None)
+snap['chat_media/2025-10-04_b~EiASFXhqdEdsZ3FQWUE2NVVPRWJLY1ozRTIBW0gCUARgAQ.mp4'] = (mp4(1), None)
+os.makedirs(os.path.join(out, 'snap'), exist_ok=True)
+def zput(z, name, data, ts):
+    zi = zipfile.ZipInfo(name, (2026, 12, 13, 10, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED
+    if ts is not None: zi.extra = struct.pack('<HHBi', 0x5455, 5, 1, ts)  # extended timestamp, like Snapchat's zips
+    z.writestr(zi, data)
+p1 = [n for n in snap if not n.startswith('memories/') or n.endswith('-main.jpg') and '2025-07-11' in n]
+for name, plist in (('mydata~1764751197640.zip', p1), ('mydata~1764751197640-2.zip', [n for n in snap if n not in p1])):
+    with zipfile.ZipFile(os.path.join(out, 'snap', name), 'w') as z:
+        for n in plist: zput(z, n, *snap[n])
+# links only: a download asked for without "Export your Memories"
+os.makedirs(os.path.join(out, 'snap-links'), exist_ok=True)
+with zipfile.ZipFile(os.path.join(out, 'snap-links', 'mydata~1700000000000.zip'), 'w') as z:
+    zput(z, R + 'json/memories_history.json', *snap[R + 'json/memories_history.json'])
+    zput(z, 'chat_media/2025-10-04_b~EiASFXhqdEdsZ3FQWUE2NVVPRWJLY1ozRTIBW0gCUARgAQ.mp4', mp4(1), None)
+print('ok', len(files), len(snap))
